@@ -1,6 +1,7 @@
-from django.db import models
 from django.contrib.auth import get_user_model
-from blogicum.core.models import PublishedModel
+from django.db import models
+
+from blogicum.models import PublishedModel
 
 User = get_user_model()
 
@@ -11,8 +12,10 @@ class Category(PublishedModel):
     slug = models.SlugField(
         'Идентификатор',
         unique=True,
-        help_text='Идентификатор страницы для URL; разрешены символы латиницы,'
-                  ' цифры, дефис и подчёркивание.'
+        help_text=(
+            'Идентификатор страницы для URL; разрешены символы латиницы,'
+            ' цифры, дефис и подчёркивание.'
+        )
     )
 
     class Meta:
@@ -31,7 +34,7 @@ class Location(PublishedModel):
         verbose_name_plural = 'Местоположения'
 
     def __str__(self):
-        return self.title
+        return self.name
 
 
 class Post(PublishedModel):
@@ -39,20 +42,22 @@ class Post(PublishedModel):
     text = models.TextField('Текст')
     pub_date = models.DateTimeField(
         'Дата и время публикации',
-        help_text='Если установить дату и время в будущем — '
-                  'можно делать отложенные публикации.'
+        help_text=(
+            'Если установить дату и время в будущем — '
+            'можно делать отложенные публикации.'
+        )
     )
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name='post',
+        related_name='posts',
         blank=False,
         verbose_name='Автор публикации'
     )
     location = models.ForeignKey(
         Location,
         on_delete=models.SET_NULL,
-        related_name='post',
+        related_name='posts',
         null=True,
         blank=True,
         verbose_name='Местоположение'
@@ -60,7 +65,7 @@ class Post(PublishedModel):
     category = models.ForeignKey(
         Category,
         on_delete=models.SET_NULL,
-        related_name='post',
+        related_name='posts',
         null=True,
         blank=False,
         verbose_name='Категория'

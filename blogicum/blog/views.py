@@ -1,15 +1,18 @@
-from django.shortcuts import render, get_object_or_404, get_list_or_404
-from django.utils import timezone
 from blog.models import Post
+from django.shortcuts import get_list_or_404, get_object_or_404, render
+from django.utils import timezone
+
+POSTS_LIMIT = 5
 
 
 def index(request):
+    """Передает на главную страницу список из POSTS_LIMIT постов."""
     template = 'blog/index.html'
     post_list = Post.objects.select_related('category').filter(
         is_published=True,
         pub_date__lte=timezone.now(),
         category__is_published=True
-    )[0:5]
+    )[:POSTS_LIMIT]
 
     context = {
         'post_list': post_list,
@@ -18,6 +21,7 @@ def index(request):
 
 
 def post_detail(request, id):
+    """Передает на страницу поста выбранный пост."""
     template = 'blog/detail.html'
     post = get_object_or_404(
         Post.objects.select_related('category').filter(
@@ -34,6 +38,7 @@ def post_detail(request, id):
 
 
 def category_posts(request, category_slug):
+    """Передает на страницу список постов выбранной категории и категорию."""
     template = 'blog/category.html'
     post_list = get_list_or_404(
         Post.objects.select_related('category').filter(
